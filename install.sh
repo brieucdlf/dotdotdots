@@ -962,6 +962,9 @@ reclaim .config/opencode/tui.json       "$ROOT/common/.config/opencode/tui.json"
 # Sous $PROFILE et pas common : sur Pop!_OS le fichier n'existe pas dans le
 # dépôt, la garde -f suffit alors à ne rien reprendre d'un homonyme local.
 reclaim .config/omarchy/shell.json     "$ROOT/$PROFILE/.config/omarchy/shell.json"
+# voxtype réécrit sa config (`voxtype setup model`, la migration de modèles) et
+# en garde l'ancienne en config.toml.bak : même risque, même garde -f.
+reclaim .config/voxtype/config.toml    "$ROOT/$PROFILE/.config/voxtype/config.toml"
 
 backup_conflicts "$ROOT/common"
 backup_conflicts "$ROOT/$PROFILE"
@@ -990,6 +993,9 @@ mkdir -p "$HOME/.config/opencode"
 # Et pour ~/.codex : Codex y range auth.json, ses sessions et ses bases. Plié
 # en lien, tout ça partirait dans un dépôt public. Seul AGENTS.md est à nous.
 mkdir -p "$HOME/.codex"
+# Et pour ~/.config/voxtype : voxtype y laisse config.toml.bak à chaque
+# réécriture. Seul config.toml est versionné (profil omarchy).
+[[ -f "$ROOT/$PROFILE/.config/voxtype/config.toml" ]] && mkdir -p "$HOME/.config/voxtype"
 # ssh ne crée pas le dossier de sockets du multiplexage et échoue sans bruit.
 mkdir -p "$HOME/.ssh/sockets" && chmod 700 "$HOME/.ssh/sockets"
 
@@ -1020,6 +1026,8 @@ done
   touch "$(stamp_of .config/opencode/tui.json)"
 [[ -f "$ROOT/$PROFILE/.config/omarchy/shell.json" ]] &&
   touch "$(stamp_of .config/omarchy/shell.json)"
+[[ -f "$ROOT/$PROFILE/.config/voxtype/config.toml" ]] &&
+  touch "$(stamp_of .config/voxtype/config.toml)"
 
 # ── thème ────────────────────────────────────────────────────────────────────
 # Le dépôt en porte plusieurs maintenant. Le défaut ne vaut que pour une
@@ -1163,6 +1171,79 @@ if [[ ! -d $TPM ]]; then
   say "installation de tpm"
   git clone -q https://github.com/tmux-plugins/tpm "$TPM"
   "$TPM/bin/install_plugins" >/dev/null || warn "install des plugins tmux à refaire (prefix + I)"
+fi
+
+# ── herdr-t3 ─────────────────────────────────────────────────────────────────
+# Le layout herdr-t3 (JinJieBeWater/herdr-t3) : la fenêtre Herdr à la façon de
+# T3 Code, Inbox des agents comprise. Pas versionné ici : 4 Mo de mods tiers.
+# On les recopie d'un clone figé sur un commit. Le monter, c'est changer
+# HERDR_T3_REV après avoir relu le diff amont : ce code tourne dans l'app.
+#
+# Pas son scripts/update.sh : il remplace keys.json par `mv`, ce qui casserait
+# le lien vers le dépôt. Ses raccourcis sont donc déjà dans notre keys.json
+# (sections layout:herdr-t3 et mod:*). Et des copies, pas des liens stow :
+# l'app ne charge pas les SVG d'un mod à travers un lien.
+HERDR_T3_REV=f23efd312e7a49d9a70a60e65e2f9d0e1c6b0ed2
+install_herdr_t3() {
+  local src="$HOME/.cache/dots/herdr-t3" app="$HOME/.config/herdr-app"
+  local layout="$app/layouts/herdr-t3.json" d tmp
+  have rsync && have jq || { warn "herdr-t3 demande rsync et jq — layout non installé"; return 0; }
+  if [[ ! -d $src/.git ]]; then
+    mkdir -p "${src%/*}"
+    git clone -q https://github.com/JinJieBeWater/herdr-t3 "$src" \
+      || { warn "clone de herdr-t3 échoué — layout non installé"; return 0; }
+  fi
+  if [[ $(git -C "$src" rev-parse HEAD) != "$HERDR_T3_REV" ]]; then
+    { git -C "$src" fetch -q origin "$HERDR_T3_REV" &&
+      git -C "$src" checkout -q --detach "$HERDR_T3_REV"; } \
+      || { warn "herdr-t3 : commit $HERDR_T3_REV introuvable — layout non mis à jour"; return 0; }
+  fi
+  # --delete pour que les fichiers retirés en amont partent aussi. Les check*.cjs
+  # sont les tests du dépôt, sans usage dans l'app.
+  for d in "$src"/mods/t3-*/; do
+    rsync -a --delete --exclude gpui-kit.d.ts --exclude jsconfig.json \
+      --exclude 'check*.cjs' "$d" "$app/mods/$(basename "$d")/"
+  done
+  cp "$src/layouts/herdr-t3.svg" "$app/layouts/"
+  # Le layout, l'app le réécrit (le menu des thèmes change sa racine `theme`) :
+  # posé s'il manque, remplacé seulement quand le commit change, et alors en
+  # gardant le thème choisi.
+  if [[ ! -f $layout ]]; then
+    cp "$src/layouts/herdr-t3.json" "$layout"
+  elif [[ $(cat "$src/.git/dots-installed" 2>/dev/null) != "$HERDR_T3_REV" ]]; then
+    tmp=$(mktemp "$app/layouts/.herdr-t3.XXXXXX")
+    if jq --slurpfile old "$layout" \
+         'if $old[0].theme then .theme = $old[0].theme else . end' \
+         "$src/layouts/herdr-t3.json" > "$tmp"; then
+      mv "$tmp" "$layout"
+    else
+      rm -f "$tmp"
+      warn "herdr-t3 : $layout illisible, gardé tel quel"
+    fi
+  fi
+  # Le bouton micro (mod dictee, voir dots-main) avant les actions de la barre
+  # d'onglets. Ajouté ici plutôt qu'à la main : une montée de commit remplace le
+  # layout et l'aurait fait disparaître. Rien n'est réécrit s'il y est déjà.
+  if [[ -d "$app/mods/dictee" ]] &&
+     ! jq -e 'any(.. | objects; .content?.mod? == "dictee")' "$layout" >/dev/null 2>&1; then
+    tmp=$(mktemp "$app/layouts/.herdr-t3.XXXXXX")
+    if jq '(.. | objects | select(.id? == "tabs-row") | .children) |=
+             ((map(.id) | index("actions")) as $i
+              | if $i then .[0:$i] + [{id: "dictee", type: "block", size: {px: 32},
+                  content: {mod: "dictee", props: {bare: true}}}] + .[$i:] else . end)' \
+         "$layout" > "$tmp"; then
+      mv "$tmp" "$layout"
+    else
+      rm -f "$tmp"
+      warn "herdr-t3 : bouton micro non ajouté"
+    fi
+  fi
+  printf '%s\n' "$HERDR_T3_REV" > "$src/.git/dots-installed"
+  say "layout herdr-t3 à jour (${HERDR_T3_REV:0:7}) — ctrl-shift-l pour y passer"
+}
+# Seulement là où l'app est installée : ailleurs, ces mods ne serviraient à rien.
+if [[ -x "$HOME/.local/bin/herdr-app" ]] || have herdr-app; then
+  install_herdr_t3
 fi
 
 # ── spécifique au profil ─────────────────────────────────────────────────────

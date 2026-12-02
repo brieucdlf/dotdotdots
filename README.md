@@ -216,6 +216,66 @@ copié tel quel), `settings.json` (thème `dots`, police de Ghostty), et
 `keys.json` avec le mod `dots-prefix`. Le reste du dossier appartient à l'app, d'où le `mkdir` avant
 stow.
 
+Le layout du quotidien est `dots-main`, un clone de `main` : celui de Herdr est
+en lecture seule, remplacé à chaque démarrage. Il n'en diffère que par le mod
+`dictee`, un bouton micro à droite de la barre d'onglets. Le bouton lance ou
+coupe la dictée, qui tape le texte dans le terminal qui a le focus. Herdr n'a
+pas accès au micro : le mod appelle `omarchy-dictation toggle`, ou
+`voxtype record toggle` hors d'Omarchy. Il ne s'affiche pas si aucun des deux
+n'est installé. Son état (micro qui pulse pendant l'enregistrement, roue
+pendant la transcription) vient du fichier `$XDG_RUNTIME_DIR/voxtype/state`,
+que le mod surveille. Revers du clone : les évolutions de `main` dans les
+versions suivantes de Herdr n'y arrivent pas d'elles-mêmes. Le choix du layout
+est propre à chaque machine : la première fois, `ctrl-shift-l` jusqu'à
+`dots-main`.
+
+L'autre layout est `herdr-t3` ([JinJieBeWater/herdr-t3](https://github.com/JinJieBeWater/herdr-t3)),
+la fenêtre à la façon de T3 Code. Sa barre latérale Inbox ne montre que les
+agents qui attendent quelque chose : ceux qui travaillent restent hors de vue.
+Il n'est pas versionné ici, ses mods pèsent 4 Mo. `install.sh` le clone dans
+`~/.cache/dots/herdr-t3`, figé sur le commit `HERDR_T3_REV`, et en recopie les
+mods `t3-*` et le layout dans `~/.config/herdr-app`. Ce sont des copies, pas
+des liens, car l'app ne charge pas les SVG d'un mod à travers un lien. Le
+layout n'est remplacé que quand le commit change, en gardant le thème choisi.
+Le bouton micro y est aussi : `install.sh` insère le bloc `dictee` avant les
+actions de la barre d'onglets, à chaque passage s'il manque, car une montée de
+commit le ferait disparaître. Il y porte la prop `bare`, sans fond ni trait,
+puisque la barre de `herdr-t3` dessine déjà les siens.
+On n'utilise pas son `scripts/update.sh` : il remplace `keys.json` par un `mv`,
+ce qui casserait le lien vers le dépôt. Ses raccourcis sont donc recopiés dans
+notre `keys.json` (section `layout:herdr-t3` et sections `mod:*`). Ce sont des
+raccourcis macOS (`cmd-…`) ; on y a ajouté les nôtres pour Linux. Ils suivent
+nos raccourcis globaux : une touche qui fait déjà la même chose ailleurs, comme
+fermer un onglet, appelle ici la commande du layout, qui demande confirmation
+si un programme tourne. Les fonctions propres au layout prennent des
+`ctrl-shift-…` encore libres. Seul écart avec l'amont : `ctrl-1`…`9` vont aux
+onglets et `alt-1`…`9` aux espaces, comme partout ailleurs chez nous, alors que
+l'amont envoie `ctrl-N` aux espaces.
+
+| Touche | Action |
+| --- | --- |
+| `ctrl-shift-i` | Basculer la barre latérale entre Inbox et Lists |
+| `ctrl-shift-b` | Masquer ou montrer la barre latérale |
+| `ctrl-shift-d` | Details (dossier, Open in, actions) |
+| `ctrl-shift-a` | Files, l'arbre des fichiers |
+| `ctrl-alt-b` | Panneau de l'espace |
+| `ctrl-shift-s` | Settle : ranger l'agent affiché (ou le ramener) et aller à Home |
+| `ctrl-shift-u` | Annuler, tant que l'avis Undo le propose |
+| `ctrl-shift-h` | Home |
+| `ctrl-shift-k` | Go to : sauter à un pane, un agent ou un programme |
+| `ctrl-shift-r` | Clean up |
+| `alt-down` / `alt-up` | Agent suivant / précédent, dans l'ordre de la barre |
+| `ctrl-shift-t` | Nouvel onglet ; dans Files, le menu des surfaces |
+| `ctrl-shift-w` / `ctrl-shift-x` | Fermer l'onglet / le pane, avec confirmation ; dans une fenêtre de mod, la fermer |
+| `ctrl-1`…`9`, `alt-[` `alt-]`, `ctrl-tab` | Onglets |
+| `alt-1`…`9`, `ctrl-shift-pageup/pagedown` | Espaces |
+| `ctrl-alt-s` | Réglages du layout |
+
+`ctrl-shift-l` reste `layout.switch`, pour revenir à `dots-main`, et
+`ctrl-shift-z` reste le zoom du pane. Monter de version, c'est
+relire le diff amont (ce code tourne dans l'app), puis changer `HERDR_T3_REV`
+et reporter les changements de son `keys.json`.
+
 Les raccourcis de tmux y sont repris. L'app ne sait pas faire de préfixe en
 natif, alors `C-Space` ouvre un popup qui attend la touche suivante (tiré du mod
 « Tmux prefix » de herdrdev) : `v`/`s` splittent, `hjkl` changent de pane,
@@ -332,6 +392,23 @@ réécrit lui-même en temp + rename (`atomicWrites: true`) : **chaque** réglag
 barre — déplacer un widget, `omarchy bar …` — remplace le lien par un vrai
 fichier et arrête la synchro sans rien dire. `install.sh` récupère le contenu
 au passage suivant, comme il le fait pour `~/.claude/settings.json`.
+
+### La dictée passe en français
+
+La dictée d'Omarchy (`Alt+Space` lance et coupe, `Alt droite` maintenu fait
+parler en appuyant) s'appuie sur voxtype, qui tape le texte dans la fenêtre
+active, terminaux Herdr compris. Sa config par défaut charge `base.en` : un
+modèle qui ne connaît que l'anglais et ne rend presque rien d'une phrase en
+français. `omarchy/.config/voxtype/config.toml` passe sur `small`
+(multilingue) avec `language = "fr"`. On force la langue plutôt que « auto »,
+qui se trompe sur les phrases courtes.
+
+Le modèle n'est pas dans le dépôt (environ 488 Mo). Sur une machine neuve, le
+télécharger dans `~/.local/share/voxtype/models/ggml-small.bin`, depuis
+`huggingface.co/ggerganov/whisper.cpp`, puis `systemctl --user restart
+voxtype`. voxtype réécrit sa config (changement de modèle, migrations) et
+laisse un `config.toml.bak` à côté. D'où le `mkdir` avant stow et la reprise
+par `reclaim`, comme pour `shell.json`.
 
 ---
 
