@@ -11,6 +11,9 @@ common/.config/zed/.env
 # données personnelles) extrait par le filtre git — ne doit jamais être committé.
 # Voir .gitattributes et .githooks/claude-settings-filter.
 common/.claude/settings.private.json
+# Sauvegardes que gstack pose à côté de settings.json à chaque changement de
+# hook : copies BRUTES, autoMode compris, et le filtre ne couvre que l'original.
+common/.claude/settings.json.bak*
 
 # tmux plugins (installés par tpm au bootstrap)
 common/.config/tmux/plugins

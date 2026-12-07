@@ -1,7 +1,13 @@
 {
+  "syncClaudeAiSkills": false,
   "env": {
     "ENABLE_TOOL_SEARCH": "true",
     "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-5"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   },
   "permissions": {
     "allow": [
@@ -55,13 +61,8 @@
       "Bash(git -c tag.gpgsign=false:*)"
     ]
   },
+  "model": "opus",
   "disableClaudeAiConnectors": true,
-  "syncClaudeAiSkills": false,
-  "attribution": {
-    "commit": "",
-    "pr": "",
-    "sessionUrl": false
-  },
   "hooks": {
     "Stop": [
       {
@@ -71,8 +72,26 @@
             "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/timeline-stop-hook",
             "timeout": 5
           }
-        ],
-        "_gstack_source": "gstack-timeline-stop"
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/skill-contract-stop-hook",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' ] || '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 30,
+            "statusMessage": "Design deep pass"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -84,8 +103,7 @@
             "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/question-log-hook",
             "timeout": 5
           }
-        ],
-        "_gstack_source": "plan-tune-cathedral"
+        ]
       },
       {
         "matcher": "(AskUserQuestion|mcp__.*__AskUserQuestion)",
@@ -95,8 +113,18 @@
             "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/auq-error-fallback-hook",
             "timeout": 5
           }
-        ],
-        "_gstack_source": "auq-error-fallback"
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' ] || '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 5,
+            "statusMessage": "Checking UI changes"
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -108,8 +136,40 @@
             "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/question-preference-hook",
             "timeout": 5
           }
-        ],
-        "_gstack_source": "plan-tune-cathedral"
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/destructive-guard-hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/skill-route-hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' ] || '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 5,
+            "statusMessage": "Preparing build session"
+          }
+        ]
       }
     ]
   },
@@ -132,10 +192,15 @@
     }
   },
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  },
   "tui": "fullscreen",
   "theme": "dark-ansi",
   "editorMode": "vim",
   "remoteControlAtStartup": true,
   "agentPushNotifEnabled": true,
-  "model": "opus"
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop."
 }

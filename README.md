@@ -922,6 +922,10 @@ avec `required = true` — un `jq` absent fait échouer l'indexation au lieu de
 publier le fichier brut. **Un clone sur lequel `install.sh` n'a pas tourné n'a
 pas cette protection** : le hook `pre-commit` est là pour ce cas.
 
+gstack sauvegarde `settings.json` à côté de lui-même avant d'en changer les hooks
+(`settings.json.bak.*`). Ces copies portent le bloc en clair et ni le filtre ni
+le contrôle `autoMode` du `pre-commit` ne les regardent : elles sont gitignorées.
+
 ### La statusline
 
 `common/.claude/statusline.sh` affiche modèle, effort, contexte, quotas 5 h et
