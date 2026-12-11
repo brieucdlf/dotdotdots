@@ -734,6 +734,26 @@ ssh <machine> -t 'tmux new -A -s phone'
 `new -A` rattache la session si elle existe, la crée sinon : la même session
 survit aux coupures réseau, qui sont la règle en mobilité.
 
+### Signer et pousser à distance
+
+En déplacement avec le portable, la YubiKey USB-C voyage avec lui et la USB-A
+reste à la maison. Le poste fixe signe quand même ses commits avec la USB-C :
+`~/.ssh/config` active `ForwardAgent` pour `heartbeat` seulement, et git y
+demande la signature à l'agent du portable. Le touch se fait sur le portable.
+
+```bash
+# sur le portable
+ssh-add -t 12h ~/.ssh/id_ed25519_sk_rk_github-usbc
+ssh heartbeat
+# sur le poste : la clé sk doit être listée, et le touch répondre au portable
+ssh-add -L && ssh -T git@github.com
+```
+
+L'agent transféré n'existe **que dans la session SSH** : un shell ouvert
+avant, dans une session Herdr ou tmux lancée sur place, interroge l'agent
+local, qui réclame la clé absente. Committer depuis la session SSH, ou y
+reprendre la session existante.
+
 ### Le poste fixe ne dort plus
 
 Une machine endormie n'a pas de `tailscaled` éveillé : **elle est injoignable,
