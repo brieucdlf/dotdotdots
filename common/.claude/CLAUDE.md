@@ -15,3 +15,6 @@ d'un projet vont dans son `AGENTS.md`, que les trois lisent aussi.
 - Deux machines, Pop!_OS (perso) et Omarchy (pro), partagent les dotfiles
   (`~/.dotfiles`, stow). Un réglage durable passe par les dotfiles, pas par une
   modification locale qui ne vivrait que sur une machine.
+
+<!-- Bloomflow skill routing, added by stackflow install.sh -->
+@~/.claude/skills/stackflow/routing.md

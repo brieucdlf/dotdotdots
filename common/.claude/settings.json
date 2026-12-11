@@ -69,7 +69,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/timeline-stop-hook",
+            "command": "$HOME/.claude/skills/gstack/hosts/claude/hooks/timeline-stop-hook",
             "timeout": 5
           }
         ]
@@ -78,7 +78,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/skill-contract-stop-hook",
+            "command": "$HOME/.claude/skills/gstack/hosts/claude/hooks/skill-contract-stop-hook",
             "timeout": 10
           }
         ]
@@ -87,7 +87,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -f '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' ] || '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' hook",
+            "command": "[ ! -f \"$HOME/.claude/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.claude/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 30,
             "statusMessage": "Design deep pass"
           }
@@ -100,7 +100,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/question-log-hook",
+            "command": "$HOME/.claude/skills/gstack/hosts/claude/hooks/question-log-hook",
             "timeout": 5
           }
         ]
@@ -110,7 +110,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/auq-error-fallback-hook",
+            "command": "$HOME/.claude/skills/gstack/hosts/claude/hooks/auq-error-fallback-hook",
             "timeout": 5
           }
         ]
@@ -120,7 +120,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -f '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' ] || '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' hook",
+            "command": "[ ! -f \"$HOME/.claude/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.claude/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5,
             "statusMessage": "Checking UI changes"
           }
@@ -133,7 +133,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/question-preference-hook",
+            "command": "$HOME/.claude/skills/gstack/hosts/claude/hooks/question-preference-hook",
             "timeout": 5
           }
         ]
@@ -143,7 +143,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/destructive-guard-hook",
+            "command": "$HOME/.claude/skills/gstack/hosts/claude/hooks/destructive-guard-hook",
             "timeout": 10
           }
         ]
@@ -154,7 +154,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/rogemon/.claude/skills/gstack/hosts/claude/hooks/skill-route-hook",
+            "command": "$HOME/.claude/skills/gstack/hosts/claude/hooks/skill-route-hook",
             "timeout": 5
           }
         ]
@@ -165,7 +165,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -f '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' ] || '/home/rogemon/.claude/skills/impeccable/scripts/impeccable' hook",
+            "command": "[ ! -f \"$HOME/.claude/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.claude/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5,
             "statusMessage": "Preparing build session"
           }
