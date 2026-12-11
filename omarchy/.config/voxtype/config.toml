@@ -97,6 +97,10 @@ on_transcription = false
 [meeting]
 enabled = true
 
+[history]
+enabled = true
+paused = true
+
 # [text]
 # Text processing options (word replacements, spoken punctuation)
 #
