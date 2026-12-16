@@ -839,6 +839,32 @@ les dépôts officiels d'Arch.
 
 ---
 
+## Audio
+
+La config WirePlumber vit dans le profil omarchy
+(`omarchy/.config/wireplumber/wireplumber.conf.d/`), en deux fichiers :
+
+- **`bluetooth.conf`** : un casque Bluetooth en A2DP n'a pas de micro, et Meet
+  retombe alors sur celui du portable sans rien dire. Le basculement
+  automatique (`bluetooth.autoswitch-to-headset-profile`) passe le casque en
+  HFP quand une appli ouvre le micro, puis revient en A2DP à la fin de l'appel.
+  HFP/HSP figurent dans `bluez5.auto-connect` : sans eux, il n'y aurait aucun
+  profil micro vers lequel basculer. Un `51-bluetooth.conf` posé à la main hors
+  du dépôt avait coupé ce réglage ; le nom `bluetooth.conf` se trie après lui,
+  donc l'emporte s'il revenait.
+- **`kef-lsx-no-suspend.conf`** : la KEF LSX II LT en USB n'est jamais mise en
+  veille. Son firmware cesse de répondre quand l'hôte coupe le flux après
+  inactivité (`usb_set_interface -110`), et seul un débranchement la ramène.
+
+`install.sh` crée `~/.config/wireplumber/wireplumber.conf.d` avant stow, pour
+que seuls nos fichiers y soient liés, un par un.
+
+Pendant un appel, le son passe en qualité téléphone : c'est la limite de HFP.
+Pour forcer un profil à la main : `pactl set-card-profile bluez_card.<MAC>
+headset-head-unit` (micro) ou `a2dp-sink` (musique).
+
+---
+
 ## Machine-specific
 
 Le clair de ces fichiers n'est jamais committé. Certains sont restaurables

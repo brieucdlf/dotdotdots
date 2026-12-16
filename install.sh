@@ -996,6 +996,12 @@ mkdir -p "$HOME/.codex"
 # Et pour ~/.config/voxtype : voxtype y laisse config.toml.bak à chaque
 # réécriture. Seul config.toml est versionné (profil omarchy).
 [[ -f "$ROOT/$PROFILE/.config/voxtype/config.toml" ]] && mkdir -p "$HOME/.config/voxtype"
+# Et pour ~/.config/wireplumber : plié en lien, tout fichier qu'un outil y
+# dépose (comme le 51-bluetooth.conf qui avait coupé le micro du casque)
+# atterrirait dans le dépôt. Seuls nos fichiers de conf.d sont versionnés.
+if [[ -d "$ROOT/$PROFILE/.config/wireplumber/wireplumber.conf.d" ]]; then
+  mkdir -p "$HOME/.config/wireplumber/wireplumber.conf.d"
+fi
 # ssh ne crée pas le dossier de sockets du multiplexage et échoue sans bruit.
 mkdir -p "$HOME/.ssh/sockets" && chmod 700 "$HOME/.ssh/sockets"
 
